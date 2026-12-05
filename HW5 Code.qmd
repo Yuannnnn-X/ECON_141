@@ -1,0 +1,57 @@
+---
+title: "R Calculations"
+subtitle: "ECON 141 Problem Set 5"
+author: "Yuan Xie"
+format: pdf
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, error = TRUE)
+```
+
+
+```{r}
+library(tidyverse)
+library(sandwich)
+library(lmtest)
+library(ivreg)
+```
+
+# Problem 1
+
+## Data import
+```{r}
+CPS <- read.table("CPS.dat", header = TRUE)
+head(CPS)
+```
+
+
+## (a)
+```{r}
+model <- ivreg(ahe ~ yrseduc + age | female + age, data = CPS)
+coeftest(model, vcov. = vcovHC(model, type = "HC1"))
+```
+
+## (b)
+```{r}
+first_stage <- lm(yrseduc ~ age + female, data = CPS)
+
+CPS$X_hat <- fitted(first_stage)
+
+second_stage <- lm(ahe ~ X_hat + age, data = CPS)
+
+coeftest(second_stage, vcov. = vcovHC(second_stage, type = "HC1"))
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
